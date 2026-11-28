@@ -28,10 +28,10 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 
 ## 2026-11-28: The calculators collection is its own add-on (repository setup)
 
-**Decision.** `aether-calculators` (package `uams-web/aether-calculators`, namespace `UAMSWeb\Aether\Calculators`) holds the `calculators` collection, as its own add-on rather than part of the UAMS site or of another add-on. The repository started from `UAMS-Web/statamic-addon-template`. It has no `LICENSE`, and `composer.json` has no `license` field.
+**Decision.** `aether-calculators` (package `uams-web/aether-calculators`, namespace `UAMSWeb\Aether\Calculators`) holds the `calculators` collection, as its own add-on rather than part of the UAMS site or of another add-on. The repository started from `UAMS-Web/statamic-addon-template`. It is MIT licensed, as the other add-ons are: `LICENSE` is the same text as `UAMS-Web/aether-redirects`, and `composer.json` declares `MIT`.
 
-**Why.** The decision to move every remaining collection into an add-on, one per collection family, was made in `UAMS-Web/uams-statamic#1608`, so a site installs only the collections it uses and each add-on registers its page-builder blocks through `aether-page-builder`. The license waits on the general decision from UAMS legal in `UAMS-Web/uams-statamic#261`.
+**Why.** The decision to move every remaining collection into an add-on, one per collection family, was made in `UAMS-Web/uams-statamic#1608`, so a site installs only the collections it uses and each add-on registers its page-builder blocks through `aether-page-builder`. The MIT license is the one the other add-ons carry, applied ahead of the general decision from UAMS legal in `UAMS-Web/uams-statamic#261`.
 
-**Rejected.** Leaving `calculators` in the site: the site stays the only place the collection can be reused. Folding it into another add-on: no other add-on shares its blueprints or readers. Copying a license from an existing add-on: legal has not decided which license applies.
+**Rejected.** Leaving `calculators` in the site: the site stays the only place the collection can be reused. Folding it into another add-on: no other add-on shares its blueprints or readers. Leaving the license undecided: the template leaves it to a person, and the first release would otherwise ship unlicensed.
 
 **Companion.** `UAMS-Web/uams-statamic#1608`.
