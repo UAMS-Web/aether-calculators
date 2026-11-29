@@ -81,7 +81,7 @@ php artisan test vendor/uams-web/aether-calculators/tests/Feature/HostRegistersA
 
 ## Patch leakage
 
-The add-on's dev patches for `pestphp/pest-plugin-mutate` must not touch the host, so they are declared in a root-only `patches.json`, never in `extra.patches`. Composer copies a package's `extra` block into the host's `composer.lock`, and `cweagans/composer-patches` reads `extra.patches` back out of it for every package the host requires, so a host running that plugin alongside `pest-plugin-mutate` would try to apply them. The plugin has no such path for a dependency's `patches.json`, and the file is left out of the dist archive.
+The add-on's dev patches for `pestphp/pest-plugin-mutate` and `statamic/cms` must not touch the host, so they are declared in a root-only `patches.json`, never in `extra.patches`. Composer copies a package's `extra` block into the host's `composer.lock`, and `cweagans/composer-patches` reads `extra.patches` back out of it for every package the host requires, so a host running that plugin alongside `pest-plugin-mutate` would try to apply them. The plugin has no such path for a dependency's `patches.json`, and the file is left out of the dist archive.
 
 ## Platforms
 
