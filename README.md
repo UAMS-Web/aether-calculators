@@ -2,7 +2,14 @@
 
 A Statamic add-on that holds the `calculators` collection and the tools that go with it, as its own package so a site installs it only when it needs calculators. It was moved out of the UAMS site (`UAMS-Web/uams-statamic#1608`).
 
-The add-on is being set up: the collection, its blueprints and views arrive in later pull requests, and this page lists only what exists.
+## What it provides
+
+- The `calculators` collection's `calculator` blueprint, served as the collection's own, so the collection keeps its handle and a host's saved override under `resources/blueprints/vendor/collections/calculators/` still wins. Serving a collection blueprint from an add-on needs the `statamic/cms` patch `statamic-blueprint-namespace-slash.patch` (UAMS-Web/patches-statamic-cms#6), which the host applies; the add-on requires it only for its own tests.
+- A save-time check on `calculators` entries (`ValidateCalculatorEntry`): exactly one primary variable, no formula that names a split sub-handle, and no handle collisions.
+- The `calculator_layout` Antlers tag, which classifies a calculator's parts for the equation the partial displays.
+- The `calculators` search index (`title` and `note`), defined unless the host defines it.
+
+The Bard set that picks a calculator (`uamsweb_set_calculator`) and its view belong to `uams-web/aether-page-builder`. The blueprint imports the host's `uamsweb_common` and `uamsweb_computed_content_usage` fieldsets by their bare handles.
 
 ## Requirements
 

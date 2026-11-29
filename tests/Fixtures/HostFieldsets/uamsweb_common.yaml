@@ -1,0 +1,7 @@
+title: 'Host stand-in: UAMSWeb Common'
+fields:
+  -
+    handle: bard_simple_lists
+    field:
+      type: bard
+      display: 'Host stand-in: Bard Simple Lists'

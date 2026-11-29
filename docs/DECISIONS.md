@@ -35,3 +35,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Leaving `calculators` in the site: the site stays the only place the collection can be reused. Folding it into another add-on: no other add-on shares its blueprints or readers. Leaving the license undecided: the template leaves it to a person, and the first release would otherwise ship unlicensed.
 
 **Companion.** `UAMS-Web/uams-statamic#1608`.
+
+## 2026-11-29: The add-on serves the calculators blueprint and defines the search index (UAMS-Web/aether-calculators#5)
+
+**Decision.** The `calculator` blueprint is registered as the namespace `collections.calculators`, the way `aether-people` and `aether-geography` serve their collections' blueprints, so the collection keeps its handle. The add-on defines the `calculators` search index at boot unless the host already defines one. The Bard set `uamsweb_set_calculator` and its view stay in `aether-page-builder`, which registers them.
+
+**Why.** The Calculator Entry field of that set names `search_index: calculators`, so removing the site's definition of the index without another source would break the picker. A host definition wins, so a site that keeps its own is unchanged.
+
+**Rejected.** Leaving the index in the site: the add-on would not work without the host copying a config entry. Moving the set into this add-on in the same change: it registers from `aether-page-builder`'s data files, and a second registration of the same handle with another fieldset is refused.
+
+**Companion.** `UAMS-Web/aether-calculators#5`, `UAMS-Web/uams-statamic#1608` and `UAMS-Web/uams-statamic#1621`.
