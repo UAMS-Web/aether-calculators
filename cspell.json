@@ -14,7 +14,34 @@
         }
     ],
     "dictionaries": ["project-words"],
-    "overrides": [],
+    "overrides": [
+        // Names inside a file that cannot be reworded: a PHP token constant, a function name, an escape
+        // sequence glued to the next word. Each admits its words in that file alone.
+        {
+            "filename": "scripts/check-parallel-safe-tests.php",
+            "words": ["ENCAPSED", "narrowings", "NULLSAFE", "VARARG"]
+        },
+        {
+            "filename": "scripts/check-slowest-class.php",
+            "words": ["nparatest"]
+        },
+        // The blueprint is pinned byte for byte to the copy moved from uams-statamic (a test hashes it),
+        // so its field instruction keeps the word it was written with.
+        {
+            "filename": "resources/collection-blueprints/calculators/calculator.yaml",
+            "words": ["unitless"]
+        },
+        {
+            "filename": "scripts/remote-ci-gate.test.mjs",
+            "words": ["ungated"]
+        },
+        // The issue templates are the sync's copies, spelled at the source: `Lede` is the shared
+        // vocabulary for a body's opening lines and `hitl` is a label name.
+        {
+            "filename": ".github/ISSUE_TEMPLATE/*.md",
+            "words": ["hitl", "Lede"]
+        }
+    ],
     // scripts/spell.mjs reads files with --dot so .github/ and .githooks/ are checked, which also makes
     // every other dot-path reachable. Each exclusion below is deliberate.
     // .claude/, .agents/ and .cursor/ hold the files the sync writes: their spelling is checked at
