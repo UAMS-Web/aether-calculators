@@ -5,11 +5,8 @@ type: Feature
 labels: development
 ---
 <!-- uams-claude-skills:synced-issue-template: edit the shared copy in the source repository; the next sync overwrites this file. -->
-<!--
-  Synced from UAMS-Web/uams-claude-skills: shared/.claude/skills/writing-issues/templates/2-feature.md
-  Edit it there, not here; the next sync overwrites this copy.
-  Delivered to this repository through the profile(s): core.
--->
+<!-- cspell:ignore hitl lede -->
+
 <!--
   Skeleton only: .claude/skills/writing-issues/SKILL.md is the source of truth.
   Delete the sections you don't need, and delete these comments before submitting.
