@@ -1,4 +1,4 @@
-Written against v0.1.0.
+Written against v0.1.1.
 
 A weight is entered in kilograms or in pounds and ounces, and either entry computes the other. This takes two bidirectional variables, one marked primary, and a split on the pounds.
 

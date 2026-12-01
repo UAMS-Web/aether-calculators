@@ -1,4 +1,4 @@
-Written against v0.1.0.
+Written against v0.1.1.
 
 By the end of this page you will have saved a body mass index calculator: two inputs, one computed result, and a calculator the add-on has checked.
 
