@@ -3,11 +3,11 @@
 **Getting started**
 
 - [Installation (README)](https://github.com/UAMS-Web/aether-calculators#installation)
-- [Walkthrough](Walkthrough.md)
+- [Your first calculator](Your-first-calculator.md)
 
 **Guides**
 
-- [Task guide](Task-guide.md)
+- [Entering a weight as pounds and ounces](Entering-a-weight-as-pounds-and-ounces.md)
 
 **Troubleshooting**
 
@@ -15,7 +15,8 @@
 
 **Reference**
 
-- [Reference](Reference.md)
+- [Variable fields](Variable-fields.md)
+- [Calculator layout tag](Calculator-layout-tag.md)
 - [README](https://github.com/UAMS-Web/aether-calculators#readme)
 
 **Project**
