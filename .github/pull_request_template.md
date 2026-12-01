@@ -60,5 +60,4 @@ Closes #
 Run on
 
 <!-- uams-claude-skills:repository-begin -->
-- [ ] `composer ci` green.
 <!-- uams-claude-skills:repository-end -->
