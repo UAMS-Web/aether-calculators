@@ -9,7 +9,7 @@ A Statamic add-on that holds the `calculators` collection and the tools that go 
 - The `calculator_layout` Antlers tag, which classifies a calculator's parts for the equation the partial displays.
 - The `calculators` search index (`title` and `note`), defined unless the host defines it.
 
-The Bard set that picks a calculator (`uamsweb_set_calculator`) and its view belong to `uams-web/aether-page-builder`. The blueprint imports the host's `uamsweb_common` and `uamsweb_computed_content_usage` fieldsets by their bare handles.
+The Bard set that picks a calculator (`uamsweb_set_calculator`) and its view belong to `uams-web/aether-page-builder`. The `note` field comes from the `uams-web/aether-shared` add-on's `uamsweb_common` fieldset, named `aether-shared::uamsweb_common.bard_simple_lists`, and the blueprint imports the host's `uamsweb_computed_content_usage` fieldset by its bare handle.
 
 ## Requirements
 

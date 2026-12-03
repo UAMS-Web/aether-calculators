@@ -7,7 +7,7 @@ Every field of a calculator entry as the `calculator` blueprint defines it. The 
 | Field | Type | Required | Effect |
 | --- | --- | --- | --- |
 | `title` | text | yes | The calculator's name. |
-| `note` | Bard (simple lists) | no | Text shown with the calculator. The field comes from the host's `uamsweb_common` fieldset. |
+| `note` | Bard (simple lists) | no | Text shown with the calculator. The field comes from the `uamsweb_common` fieldset of the `uams-web/aether-shared` add-on. |
 | `parts` | replicator | yes, one or more | The calculator's variables, each a `variable` set. |
 | `slug` | slug | no | Localizable, 200 characters at most. |
 

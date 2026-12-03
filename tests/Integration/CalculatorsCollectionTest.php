@@ -20,8 +20,9 @@ uses(MockeryPHPUnitIntegration::class);
  * served from the add-on (UAMS-Web/aether-calculators#5).
  *
  * The collection blueprint keeps its handle and is served as the collection's own.
- * The host's `uamsweb_common` and `uamsweb_computed_content_usage` fieldsets, which
- * the blueprint names by their bare handles, are stood in for by
+ * The `note` field comes from the `aether-shared` add-on's `uamsweb_common` fieldset
+ * (UAMS-Web/aether-calculators#35). The host's `uamsweb_computed_content_usage`
+ * fieldset, which the blueprint names by its bare handle, is stood in for by
  * `tests/Fixtures/HostFieldsets/`.
  *
  * @command  vendor/bin/pest tests/Integration/CalculatorsCollectionTest.php
@@ -57,7 +58,7 @@ it('reads the collection blueprint from the add-on directory', function (): void
         ->and(ServiceProvider::COLLECTION_BLUEPRINT_DIRECTORIES)->toBe(['calculators']);
 });
 
-it('keeps the blueprint field handles, which name the host fieldsets by their bare handles', function (): void {
+it('keeps the blueprint field handles and names the shared field under the aether-shared namespace', function (): void {
     // Make the collection, then read the blueprint as it serves it
     Collection::make('calculators')->save();
     $blueprint = Collection::findByHandle('calculators')?->entryBlueprint('calculator');
@@ -65,18 +66,37 @@ it('keeps the blueprint field handles, which name the host fieldsets by their ba
         throw new LogicException('The calculators blueprint is not served.');
     }
 
-    // Expect the blueprint's own fields in order, with the host fieldsets' own fields absent
+    // Expect the blueprint's own fields in order, with the fieldsets' own fields absent
     expect($blueprint->fields()->all()->keys()->all())->toBe(['title', 'note', 'parts', 'slug'])
-        // Expect the host fieldsets named by their bare handles
+        // Expect the shared field under its namespace, and the host fieldset by its bare handle
         ->and((string) file_get_contents(__DIR__.'/../../resources/collection-blueprints/calculators/calculator.yaml'))
-        ->toContain('field: uamsweb_common.bard_simple_lists')
+        ->toContain('field: aether-shared::uamsweb_common.bard_simple_lists')
+        ->not->toContain('field: uamsweb_common.')
         ->toContain('import: uamsweb_computed_content_usage');
 });
 
-it('serves the blueprint byte for byte as it was in uams-statamic@0ebb46c', function (): void {
-    // Hash the add-on's copy of the file moved from the host
+it('resolves the note field from aether-shared as a Bard field with the blueprint\'s own display', function (): void {
+    // Read the blueprint with no host copy of uamsweb_common, only the shared add-on's fieldset
+    Collection::make('calculators')->save();
+    $blueprint = Collection::findByHandle('calculators')?->entryBlueprint('calculator');
+    if (! $blueprint instanceof StatamicBlueprint) {
+        throw new LogicException('The calculators blueprint is not served.');
+    }
+    $note = $blueprint->field('note');
+    if ($note === null) {
+        throw new LogicException('The calculators blueprint has no note field.');
+    }
+
+    // Expect the shared fieldset's Bard type under the blueprint's own display
+    expect($note->type())->toBe('bard')
+        ->and($note->get('display'))->toBe('Note')
+        ->and(app(FieldsetRepository::class)->find('aether-shared::uamsweb_common')?->field('bard_simple_lists')?->type())->toBe('bard');
+});
+
+it('serves the blueprint byte for byte as moved from uams-statamic@0ebb46c, with the shared field namespaced', function (): void {
+    // Hash the add-on's copy: the moved file with only the note field's reference changed (#35)
     expect(hash_file('sha256', __DIR__.'/../../resources/collection-blueprints/calculators/calculator.yaml'))
-        ->toBe('087550455ff170459459cd9aa3d3d1d27f98fd26f7c6ea822e41f71165cbd757');
+        ->toBe('aeae623ed0f64e8c5fd8ace1e9f8249504368b4170097125bdd3b421e43be68b');
 });
 
 it('defines the calculators search index as the site did', function (): void {
