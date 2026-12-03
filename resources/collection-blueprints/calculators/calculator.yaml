@@ -15,7 +15,7 @@ tabs:
                 - required
           -
             handle: note
-            field: uamsweb_common.bard_simple_lists
+            field: aether-shared::uamsweb_common.bard_simple_lists
             config:
               display: Note
               localizable: false

@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\Calculators\Tests;
 
 use Illuminate\Foundation\Application;
+use Statamic\Addons\Manifest;
 use Statamic\Testing\AddonTestCase;
 use UAMSWeb\Aether\Calculators\ServiceProvider;
+use UAMSWeb\Aether\Shared\ServiceProvider as SharedServiceProvider;
 
 /**
  * Base class for the Integration suite: boots a minimal Statamic through
@@ -20,6 +22,23 @@ abstract class TestCase extends AddonTestCase
      * @var string Class name of this add-on's service provider.
      */
     protected string $addonServiceProvider = ServiceProvider::class;
+
+    /**
+     * Register the shared add-on beside this one, as a host that requires both does.
+     *
+     * The blueprint names shared fields as `aether-shared::<fieldset>.<handle>`, which
+     * Statamic resolves only when the shared add-on's provider has registered its
+     * fieldset namespace (UAMS-Web/aether-calculators#35).
+     *
+     * @param  Application  $app  The application being configured.
+     * @return list<class-string> The providers Statamic's test case registers, plus the shared add-on's.
+     */
+    #[\Override]
+    protected function getPackageProviders($app): array
+    {
+        // Add the shared add-on's provider to Statamic's own list
+        return [...parent::getPackageProviders($app), SharedServiceProvider::class];
+    }
 
     /**
      * Give each parallel worker its own license-check cache, after Statamic's
@@ -43,6 +62,21 @@ abstract class TestCase extends AddonTestCase
     {
         // Let Statamic's test case configure the environment first
         parent::getEnvironmentSetUp($app);
+
+        // Add the shared add-on to the manifest, which Statamic's test case fills with this add-on alone
+        // and which Statamic reads for the directory behind the `aether-shared::` fieldset namespace
+        $manifest = $app->make(Manifest::class);
+        $manifest->manifest = [
+            ...($manifest->manifest ?? []),
+            'uams-web/aether-shared' => [
+                'id' => 'uams-web/aether-shared',
+                'slug' => null,
+                'version' => 'dev-main',
+                'namespace' => 'UAMSWeb\\Aether\\Shared',
+                'autoload' => 'src/',
+                'provider' => SharedServiceProvider::class,
+            ],
+        ];
 
         // Point the license-check cache at this worker's directory, if any
         $path = self::outpostCachePath($_SERVER['TEST_TOKEN'] ?? null);
