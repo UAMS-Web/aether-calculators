@@ -67,7 +67,7 @@ abstract class TestCase extends AddonTestCase
         // and which Statamic reads for the directory behind the `aether-shared::` fieldset namespace
         $manifest = $app->make(Manifest::class);
         $manifest->manifest = [
-            ...$manifest->manifest,
+            ...($manifest->manifest ?? []),
             'uams-web/aether-shared' => [
                 'id' => 'uams-web/aether-shared',
                 'slug' => null,

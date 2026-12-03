@@ -9,6 +9,7 @@ use Statamic\Events\EntrySaving;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\Collection;
 use Statamic\Fields\Blueprint as StatamicBlueprint;
+use Statamic\Fields\Field;
 use Statamic\Fields\FieldsetRepository;
 use UAMSWeb\Aether\Calculators\ServiceProvider;
 use UAMSWeb\Aether\Calculators\Tags\CalculatorLayout;
@@ -75,7 +76,7 @@ it('keeps the blueprint field handles and names the shared field under the aethe
         ->toContain('import: uamsweb_computed_content_usage');
 });
 
-it('resolves the note field from aether-shared as a Bard field with the blueprint\'s own display', function (): void {
+it("resolves the note field from aether-shared as a Bard field with the blueprint's own display", function (): void {
     // Read the blueprint with no host copy of uamsweb_common, only the shared add-on's fieldset
     Collection::make('calculators')->save();
     $blueprint = Collection::findByHandle('calculators')?->entryBlueprint('calculator');
@@ -83,7 +84,7 @@ it('resolves the note field from aether-shared as a Bard field with the blueprin
         throw new LogicException('The calculators blueprint is not served.');
     }
     $note = $blueprint->field('note');
-    if ($note === null) {
+    if (! $note instanceof Field) {
         throw new LogicException('The calculators blueprint has no note field.');
     }
 
