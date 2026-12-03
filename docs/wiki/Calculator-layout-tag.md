@@ -1,4 +1,4 @@
-Written against v0.1.1.
+Written against v0.1.2.
 
 `{{ calculator_layout }}` sorts a calculator's variables by their role in the displayed equation. It is layout-neutral: a template decides how each group looks.
 
