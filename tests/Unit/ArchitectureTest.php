@@ -11,9 +11,12 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use UAMSWeb\Aether\Calculators\Tags\CalculatorLayout;
 
-arch('the add-on uses none of the host site\'s classes')
+arch("the add-on uses none of the host site's classes")
     ->expect('UAMSWeb\Aether\Calculators')
     ->not->toUse('App');
 
@@ -41,9 +44,9 @@ arch('the add-on makes no network or file write call')
         'file_get_contents',
         'file_put_contents',
         'fopen',
-        'Illuminate\Support\Facades\Http',
-        'Illuminate\Support\Facades\Storage',
-        'Illuminate\Support\Facades\File',
+        Http::class,
+        Storage::class,
+        File::class,
     ]);
 
 // Controls: the same subject, so a misspelled namespace fails here too
