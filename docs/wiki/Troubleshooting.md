@@ -1,4 +1,4 @@
-Written against v0.1.2.
+Written against v0.1.3.
 
 One entry per message a calculator refuses to save with. Each appears as the Control Panel's save-failed banner.
 
