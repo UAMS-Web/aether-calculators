@@ -7,6 +7,9 @@
  * same kind, so a rule whose subject or matcher matches nothing fails the
  * control instead of passing silently. `arch()` reads direct references only:
  * a class name built in a string, or reached by dynamic dispatch, is not seen.
+ * A dependency name is resolved through Composer's autoload map, so a name it
+ * does not map (the host site's `App\`) cannot fail a rule here: that boundary
+ * is checked from the tokens in `HostBoundaryTest.php` instead (#54).
  */
 
 declare(strict_types=1);
@@ -15,10 +18,6 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use UAMSWeb\Aether\Calculators\Tags\CalculatorLayout;
-
-arch("the add-on uses none of the host site's classes")
-    ->expect('UAMSWeb\Aether\Calculators')
-    ->not->toUse('App');
 
 arch('the add-on calls no debugging or output function')
     ->expect('UAMSWeb\Aether\Calculators')
@@ -50,10 +49,10 @@ arch('the add-on makes no network or file write call')
     ]);
 
 // Controls: the same subject, so a misspelled namespace fails here too
-arch('the boundary check sees a namespace prefix the add-on does use')
+arch('the rules see a namespace prefix the add-on does use')
     ->expect('UAMSWeb\Aether\Calculators')
     ->toUse('Statamic');
 
-arch('the boundary check sees a function call the add-on does make')
+arch('the rules see a function call the add-on does make')
     ->expect(CalculatorLayout::class)
     ->toUse('htmlspecialchars');
