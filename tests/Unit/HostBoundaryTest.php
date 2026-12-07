@@ -23,10 +23,11 @@ $hostReferenceLines = static function (string $code): array {
     $lines = [];
 
     foreach (PhpToken::tokenize($code) as $token) {
-        // Read names as written and strings without their quotes
+        // Read names as written, and strings without their quotes with a doubled
+        // backslash read as one, so 'App\Models\User' and "App\\Models\\User" match
         $text = match ($token->id) {
             T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED => ltrim($token->text, '\\'),
-            T_CONSTANT_ENCAPSED_STRING => ltrim(stripslashes(substr($token->text, 1, -1)), '\\'),
+            T_CONSTANT_ENCAPSED_STRING => ltrim(str_replace('\\\\', '\\', substr($token->text, 1, -1)), '\\'),
             default => null,
         };
 
@@ -62,7 +63,7 @@ test('no file under src references a host App class', function () use ($hostRefe
     expect($references)->toBe([]);
 });
 
-test('the host reference check sees an import, a qualified name and a class string', function () use ($hostReferenceLines): void {
+test('the host reference check sees an import, a qualified name and both class string forms', function () use ($hostReferenceLines): void {
     $code = <<<'PHP'
         <?php
 
@@ -71,10 +72,11 @@ test('the host reference check sees an import, a qualified name and a class stri
 
         $user = new \App\Models\User();
         $class = 'App\Models\User';
+        $escaped = "App\\Models\\User";
         $entry = Entry::query();
         PHP;
 
-    expect($hostReferenceLines($code))->toBe([3, 6, 7]);
+    expect($hostReferenceLines($code))->toBe([3, 6, 7, 8]);
 });
 
 test('the host reference check passes code that uses no App class', function () use ($hostReferenceLines): void {
