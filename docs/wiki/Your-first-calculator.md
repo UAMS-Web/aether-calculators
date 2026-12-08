@@ -1,5 +1,3 @@
-Written against v0.1.3.
-
 By the end of this page you will have saved a body mass index calculator: two inputs, one computed result, and a calculator the add-on has checked.
 
 It assumes the add-on is installed (see [Installation (README)](https://github.com/UAMS-Web/aether-calculators#installation)) in a Statamic Control Panel whose `calculators` collection exists.

@@ -1,5 +1,3 @@
-Written against v0.1.3.
-
 Every field of a calculator entry as the `calculator` blueprint defines it. The add-on has no settings of its own: its configuration file holds none.
 
 ## Calculator
