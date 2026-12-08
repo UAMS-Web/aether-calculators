@@ -1,5 +1,3 @@
-Written against v0.1.3.
-
 One entry per message a calculator refuses to save with. Each appears as the Control Panel's save-failed banner.
 
 - [Only one variable may be marked Primary](#only-one-variable-may-be-marked-primary)

@@ -1,5 +1,3 @@
-Written against v0.1.3.
-
 `{{ calculator_layout }}` sorts a calculator's variables by their role in the displayed equation. It is layout-neutral: a template decides how each group looks.
 
 ## Use
