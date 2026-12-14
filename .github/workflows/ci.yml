@@ -227,8 +227,9 @@ jobs:
   # `uams-web/patches-statamic-cms` requires one exact `statamic/cms`, which would hold this leg at
   # the locked version once that moves past the floor. So the leg keeps a copy of the package's
   # patches, points `patches.json` at the copy and removes the package, in the runner only: the
-  # patches stay applied, and `composer-exit-on-patch-failure` fails the job if one does not apply
-  # at the floor. `scripts/check-lowest-statamic.mjs` then fails the job unless the floor resolved.
+  # patches stay applied, and `cweagans/composer-patches` fails the install if one does not apply
+  # at the floor. `scripts/check-lowest-statamic.mjs` then fails the job unless the floor resolved,
+  # and `scripts/ci-lowest-job.test.mjs` fails if the job stops lowering.
   # Two jobs rather than one matrix job: a job skipped by the RUN_REMOTE_CI gate is skipped before
   # a matrix expands, so it would report the literal name `Compatibility (${{ matrix.name }})`
   # in place of the two names below. Neither is a required check of its own: `CI` needs both.
