@@ -21,10 +21,6 @@
             "filename": "scripts/check-parallel-safe-tests.php",
             "words": ["ENCAPSED", "narrowings", "NULLSAFE", "VARARG"]
         },
-        {
-            "filename": "scripts/check-slowest-class.php",
-            "words": ["nparatest"]
-        },
         // The blueprint is pinned byte for byte to the copy moved from uams-statamic (a test hashes it),
         // so its field instruction keeps the word it was written with.
         {
