@@ -24,11 +24,18 @@ abstract class TestCase extends AddonTestCase
     protected string $addonServiceProvider = ServiceProvider::class;
 
     /**
-     * Register the shared add-on beside this one, as a host that requires both does.
+     * Register the shared add-on beside this one, as a host that requires both does,
+     * and give each parallel worker its own add-on manifest.
      *
      * The blueprint names shared fields as `aether-shared::<fieldset>.<handle>`, which
      * Statamic resolves only when the shared add-on's provider has registered its
      * fieldset namespace (UAMS-Web/aether-calculators#35).
+     *
+     * Testbench's workers share one application skeleton, and Testbench gives each
+     * its own `services.php` and `packages.php` but not Statamic's `addons.php`.
+     * On Windows two workers rewriting that file at once can fail with "Access is
+     * denied" (UAMS-Web/aether-logo-list#89). Statamic reads `STATAMIC_ADDONS_CACHE`
+     * when its provider registers, and Testbench calls this method ahead of that.
      *
      * @param  Application  $app  The application being configured.
      * @return list<class-string> The providers Statamic's test case registers, plus the shared add-on's.
@@ -36,6 +43,12 @@ abstract class TestCase extends AddonTestCase
     #[\Override]
     protected function getPackageProviders($app): array
     {
+        // Point Statamic's add-on manifest at this worker's file, if any
+        $manifest = self::addonsCachePath($_SERVER['TEST_TOKEN'] ?? null);
+        if ($manifest !== null) {
+            $_SERVER['STATAMIC_ADDONS_CACHE'] = $manifest;
+        }
+
         // Add the shared add-on's provider to Statamic's own list
         return [...parent::getPackageProviders($app), SharedServiceProvider::class];
     }
@@ -95,6 +108,19 @@ abstract class TestCase extends AddonTestCase
     public static function outpostCachePath(mixed $token): ?string
     {
         return is_string($token) || is_int($token) ? storage_path("framework/cache/outpost-data-{$token}") : null;
+    }
+
+    /**
+     * The add-on manifest path for a parallel worker token, or null outside a
+     * parallel run. It is relative to the application's base path, because
+     * Statamic treats a Windows drive path as relative.
+     *
+     * @param  mixed  $token  The parallel worker token, or null outside a parallel run.
+     * @return ?string The worker's manifest path, or null without a usable token.
+     */
+    public static function addonsCachePath(mixed $token): ?string
+    {
+        return is_string($token) || is_int($token) ? "bootstrap/cache/test_{$token}_addons.php" : null;
     }
 
     /**
