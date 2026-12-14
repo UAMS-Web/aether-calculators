@@ -224,6 +224,10 @@ jobs:
   # Check names carry no version number for the same reason, so they stay stable when a bound moves.
   # Only the `statamic/cms` dependency closure is lowered; the dev tooling stays locked. The
   # update rewrites `composer.lock` in the runner only.
+  # `uams-web/patches-statamic-cms` requires one exact `statamic/cms`, so the lowest leg removes it
+  # and its `statamic/cms` patches first, in the runner only; it tests Statamic as released, which
+  # is what a host on an older version has. `scripts/check-lowest-statamic.mjs` then fails the job
+  # unless the floor resolved.
   # Two jobs rather than one matrix job: a job skipped by the RUN_REMOTE_CI gate is skipped before
   # a matrix expands, so it would report the literal name `Compatibility (${{ matrix.name }})`
   # in place of the two names below. Neither is a required check of its own: `CI` needs both.
@@ -239,11 +243,18 @@ jobs:
         with:
           php-version: '8.4'
 
-      - name: Lower statamic/cms and its dependencies to their lowest allowed versions
-        run: composer update statamic/cms --prefer-lowest --with-all-dependencies --no-interaction --no-progress
+      - name: Drop the statamic/cms patches, which apply only to the locked version
+        run: |
+          jq 'del(.patches["statamic/cms"])' patches.json > patches.json.tmp
+          mv patches.json.tmp patches.json
+          composer patches-relock --no-interaction
+          composer remove --dev uams-web/patches-statamic-cms --no-update --no-interaction
 
-      - name: Show the resolved statamic/cms
-        run: composer show statamic/cms | grep -E '^(name|versions)'
+      - name: Lower statamic/cms and its dependencies to their lowest allowed versions
+        run: composer update statamic/cms uams-web/patches-statamic-cms --prefer-lowest --with-all-dependencies --no-interaction --no-progress
+
+      - name: Check that statamic/cms resolved to its floor
+        run: node scripts/check-lowest-statamic.mjs
 
       - run: composer stan
       - run: composer test
