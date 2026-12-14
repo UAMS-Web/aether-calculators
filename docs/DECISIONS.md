@@ -45,3 +45,11 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Leaving the index in the site: the add-on would not work without the host copying a config entry. Moving the set into this add-on in the same change: it registers from `aether-page-builder`'s data files, and a second registration of the same handle with another fieldset is refused.
 
 **Companion.** `UAMS-Web/aether-calculators#5`, `UAMS-Web/uams-statamic#1608` and `UAMS-Web/uams-statamic#1621`.
+
+## 2026-12-14: The `statamic/cms` floor is `^6.43.2` (UAMS-Web/aether-calculators#79)
+
+**Decision.** `composer.json` requires `statamic/cms` `^6.43.2`, and the lowest-version CI job tests that version with the shared patches applied.
+
+**Why.** Decided by the repository owner for every repository. The `^6.35` floor was never tested, and the add-on needs a `statamic/cms` patch to list its blueprint, which the patch package offers only for the version it pins.
+
+**Rejected.** Keeping `^6.35` and lowering without the patches: the blueprint listing tests fail with "Undefined array key 0".
