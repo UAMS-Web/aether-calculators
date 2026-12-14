@@ -9,7 +9,8 @@ name: CI
 # repository's own: they are not in the chain, so they stay here as plain jobs.
 #
 # THE PIN. `uses:` names a release tag of the reusable workflow, never a branch, so a change to
-# the chain reaches this repository only when the tag here moves. Dependabot does not move it.
+# the chain reaches this repository only when the tag here moves. Dependabot's weekly
+# `github-actions` update can move it, since `dependabot.yml` does not ignore this pin.
 # `mutate: false` because the template's `src/` holds no code a mutator changes: the chain's full
 # mutation pass on a push to `main` would create no mutants and fail by design (measured:
 # `composer mutate -- --min=100` prints "0 Mutations for 0 Files created", exit 1). An add-on whose
@@ -56,9 +57,12 @@ on:
   schedule:
     - cron: '17 6 * * 1'
 
-# A new push to a pull request cancels that pull request's stale run.
+# A new push to a pull request cancels that pull request's stale run. A push to the default branch
+# gets a group of its own, keyed on the commit: GitHub keeps one running and one pending run per
+# group and cancels the pending one when another is queued, whatever `cancel-in-progress` says, so a
+# shared group would let a later merge cancel an earlier merge's run.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -217,12 +221,12 @@ jobs:
   #   - php85: the locked dependencies on PHP 8.5.
   # The lowest bound is derived from the constraint in `composer.json`, never written here, so
   # raising the floor (when code starts to need a newer `statamic/cms` API) moves this leg with it.
-  # Check names carry no version number for the same reason: the ruleset's list stays stable.
+  # Check names carry no version number for the same reason, so they stay stable when a bound moves.
   # Only the `statamic/cms` dependency closure is lowered; the dev tooling stays locked. The
   # update rewrites `composer.lock` in the runner only.
   # Two jobs rather than one matrix job: a job skipped by the RUN_REMOTE_CI gate is skipped before
-  # a matrix expands, so it would report the literal name `Compatibility (${{ matrix.name }})` and
-  # the two required checks below would never report. Each job's `name:` is a required check.
+  # a matrix expands, so it would report the literal name `Compatibility (${{ matrix.name }})`
+  # in place of the two names below. Neither is a required check of its own: `CI` needs both.
   compatibility-lowest:
     name: Compatibility (lowest statamic/cms)
     runs-on: ubuntu-latest
