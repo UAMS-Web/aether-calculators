@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\Calculators;
 
+use Illuminate\Contracts\Foundation\Application;
 use Statamic\Events\EntrySaving;
 use Statamic\Facades\Blueprint;
 use Statamic\Providers\AddonServiceProvider;
@@ -26,10 +27,6 @@ class ServiceProvider extends AddonServiceProvider
      *
      * @var list<string>
      */
-    // PCOV attributes no coverage to a constant's initializer, so Pest selects no test for its
-    // mutants and reports them uncovered. Removing the entry, applied by hand, fails
-    // "serves the calculators blueprint under the collection's own namespace".
-    // @pest-mutate-ignore: RemoveArrayItem
     public const array COLLECTION_BLUEPRINT_DIRECTORIES = ['calculators'];
 
     /**
@@ -40,9 +37,6 @@ class ServiceProvider extends AddonServiceProvider
      *
      * @var array{driver: string, searchables: string, fields: list<string>}
      */
-    // A constant initializer has no executable line for the coverage driver; the tests read
-    // the registered index back and compare it with the definition the site carried.
-    // @pest-mutate-ignore: RemoveArrayItem
     public const array SEARCH_INDEX = [
         'driver' => 'local',
         'searchables' => 'collection:calculators',
@@ -54,14 +48,7 @@ class ServiceProvider extends AddonServiceProvider
      *
      * @var array<class-string, list<class-string>>
      */
-    // A property default holds no executable line, so coverage reports each item as uncovered
-    // although the tests save an invalid entry and expect the listener to refuse it.
-    // @pest-mutate-ignore: RemoveArrayItem
-    protected $listen = [
-        EntrySaving::class => [
-            ValidateCalculatorEntry::class,
-        ],
-    ];
+    protected $listen = [];
 
     /**
      * The Vite build of the Control Panel assets. `input` and `publicDirectory`
@@ -70,16 +57,37 @@ class ServiceProvider extends AddonServiceProvider
      *
      * @var array{input: list<string>, publicDirectory: string}
      */
-    // A property default holds no executable line, so coverage reports each item as uncovered
-    // although tests/Unit/ViteBuildTest.php pins the whole array against vite.config.js.
-    // @pest-mutate-ignore: RemoveArrayItem
-    protected $vite = [
-        'input' => [
-            'resources/js/cp.js',
-            'resources/css/cp.css',
-        ],
-        'publicDirectory' => 'resources/dist',
-    ];
+    protected $vite;
+
+    /**
+     * Set the event listeners and the Vite build.
+     *
+     * Both are assigned here and not as property defaults: the coverage driver
+     * attributes no line to a property default, so Pest reports a mutant of one
+     * uncovered and no test can kill it. A line in a method body is covered.
+     *
+     * @param  Application  $app  The application the provider belongs to.
+     */
+    public function __construct($app)
+    {
+        parent::__construct($app);
+
+        // Validate a calculator entry when it is saved
+        $this->listen = [
+            EntrySaving::class => [
+                ValidateCalculatorEntry::class,
+            ],
+        ];
+
+        // Build the Control Panel assets from these entry files
+        $this->vite = [
+            'input' => [
+                'resources/js/cp.js',
+                'resources/css/cp.css',
+            ],
+            'publicDirectory' => 'resources/dist',
+        ];
+    }
 
     /**
      * Boot the add-on once Statamic has booted.
