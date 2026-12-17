@@ -40,9 +40,6 @@ class ServiceProvider extends AddonServiceProvider
      *
      * @var array{driver: string, searchables: string, fields: list<string>}
      */
-    // A constant initializer has no executable line for the coverage driver; the tests read
-    // the registered index back and compare it with the definition the site carried.
-    // @pest-mutate-ignore: RemoveArrayItem
     public const array SEARCH_INDEX = [
         'driver' => 'local',
         'searchables' => 'collection:calculators',
@@ -54,9 +51,6 @@ class ServiceProvider extends AddonServiceProvider
      *
      * @var array<class-string, list<class-string>>
      */
-    // A property default holds no executable line, so coverage reports each item as uncovered
-    // although the tests save an invalid entry and expect the listener to refuse it.
-    // @pest-mutate-ignore: RemoveArrayItem
     protected $listen = [
         EntrySaving::class => [
             ValidateCalculatorEntry::class,
@@ -70,9 +64,6 @@ class ServiceProvider extends AddonServiceProvider
      *
      * @var array{input: list<string>, publicDirectory: string}
      */
-    // A property default holds no executable line, so coverage reports each item as uncovered
-    // although tests/Unit/ViteBuildTest.php pins the whole array against vite.config.js.
-    // @pest-mutate-ignore: RemoveArrayItem
     protected $vite = [
         'input' => [
             'resources/js/cp.js',
