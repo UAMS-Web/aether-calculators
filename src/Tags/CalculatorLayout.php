@@ -56,7 +56,9 @@ class CalculatorLayout extends Tags
         // gives plain PHP arrays for the strategy work below.
         /** @var Context $context */
         $context = $this->context;
-        $entryId = $context->get('id');
+        // Inside an entry loop Statamic wraps `id` in a `Value`; `raw()` unwraps it
+        // and hands anything else back unchanged.
+        $entryId = $context->raw('id');
         $entryId = \is_string($entryId) || \is_int($entryId) ? $entryId : null;
         /** @var \Statamic\Entries\Entry|null $entry */
         $entry = $entryId ? Entry::find($entryId) : null;
