@@ -14,7 +14,8 @@ The Bard set that picks a calculator (`uamsweb_set_calculator`) and its view bel
 ## Requirements
 
 - PHP 8.4 or later
-- Statamic 6.43.2 or later
+- Statamic 6.43.2 or later. Before 6.45.0, the host applies the `statamic-blueprint-namespace-slash.patch` patch; without it, loading a calculator entry fails with `Undefined array key 0`.
+- The host's `uamsweb_computed_content_usage` fieldset, which the blueprint's **Computed** tab imports.
 
 ## Installation
 
