@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Validation\ValidationException;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Statamic\Entries\Collection;
 use Statamic\Entries\Entry;
@@ -104,6 +105,54 @@ it('throws when multiple formulas exist and no primary is set', function (): voi
 
     expect(fn () => $listener->handle($event))
         ->toThrow(Exception::class, 'mark exactly one as Primary');
+});
+
+it('throws when no variable has a formula, even with a primary marked', function (): void {
+    $listener = new ValidateCalculatorEntry;
+    $event = validateCalculatorMakeEvent([
+        ['handle' => 'a', 'kind' => 'input', 'primary' => true],
+        ['handle' => 'b', 'kind' => 'input'],
+    ]);
+
+    expect(fn () => $listener->handle($event))
+        ->toThrow(Exception::class, 'A calculator must have at least one variable with a formula. None of the variables are computed.');
+});
+
+it('throws when the primary has no formula while another variable has one', function (): void {
+    $listener = new ValidateCalculatorEntry;
+    $event = validateCalculatorMakeEvent([
+        ['handle' => 'weight', 'kind' => 'input', 'primary' => true],
+        ['handle' => 'result', 'kind' => 'output', 'formula' => ['code' => 'weight * 2']],
+    ]);
+
+    expect(fn () => $listener->handle($event))
+        ->toThrow(Exception::class, "The variable marked Primary ('weight') has no formula. Write its formula, or mark a variable that has one as Primary.");
+});
+
+it('names a primary without a text handle as ? when it has no formula', function (): void {
+    $listener = new ValidateCalculatorEntry;
+    $event = validateCalculatorMakeEvent([
+        ['primary' => true],
+        ['handle' => 'result', 'formula' => ['code' => 'a + 1']],
+    ]);
+
+    expect(fn () => $listener->handle($event))
+        ->toThrow(Exception::class, "The variable marked Primary ('?') has no formula.");
+});
+
+it('passes with one formula and no primary, and with two formulas and one primary', function (): void {
+    $listener = new ValidateCalculatorEntry;
+    $single = validateCalculatorMakeEvent([
+        ['handle' => 'result', 'formula' => ['code' => 'a + 1']],
+        ['handle' => 'a', 'kind' => 'input'],
+    ]);
+    $pair = validateCalculatorMakeEvent([
+        ['handle' => 'kg', 'primary' => true, 'formula' => ['code' => 'lb * 0.4535']],
+        ['handle' => 'lb', 'formula' => ['code' => 'kg / 0.4535']],
+    ]);
+
+    expect(throwableFrom(fn () => $listener->handle($single)))->toBeNull()
+        ->and(throwableFrom(fn () => $listener->handle($pair)))->toBeNull();
 });
 
 it('throws when more than one primary is marked', function (): void {
@@ -298,3 +347,54 @@ it('reads a blank or code-less formula as no formula', function (mixed $formula)
 
     expect(throwableFrom(fn () => $listener->handle($event)))->toBeNull();
 })->with(['only spaces' => ['   '], 'a code field missing' => [['mode' => 'javascript']]]);
+
+/**
+ * Calculator variables that each break one rule.
+ *
+ * @return array<int, array<string, mixed>>
+ */
+function validateCalculatorBrokenParts(string $case): array
+{
+    return match ($case) {
+        'two primaries' => [['handle' => 'a', 'primary' => true, 'formula' => ['code' => 'b']], ['handle' => 'b', 'primary' => true, 'formula' => ['code' => 'a']]],
+        'no formula' => [['handle' => 'a', 'kind' => 'input']],
+        'primary without a formula' => [['handle' => 'a', 'primary' => true], ['handle' => 'b', 'formula' => ['code' => 'a']]],
+        'several formulas, no primary' => [['handle' => 'a', 'formula' => ['code' => 'b']], ['handle' => 'b', 'formula' => ['code' => 'a']]],
+        'repeated handle' => [['handle' => 'a', 'formula' => ['code' => '1']], ['handle' => 'a', 'kind' => 'input']],
+        'repeated sub-handle' => [['handle' => 'a', 'formula' => ['code' => '1'], 'split' => [['handle' => 's'], ['handle' => 's']]]],
+        'formula names a sub-handle' => [['handle' => 'a', 'split' => [['handle' => 's']]], ['handle' => 'b', 'formula' => ['code' => 's + 1']]],
+        default => throw new InvalidArgumentException("No such broken calculator: {$case}"),
+    };
+}
+
+/**
+ * The validation error the listener refuses the given parts with.
+ *
+ * @param  array<int, array<string, mixed>>  $parts
+ */
+function validateCalculatorRefusal(array $parts): ?ValidationException
+{
+    try {
+        (new ValidateCalculatorEntry)->handle(validateCalculatorMakeEvent($parts));
+    } catch (ValidationException $validationException) {
+        return $validationException;
+    }
+
+    return null;
+}
+
+it('refuses every broken rule with a validation error on the parts field', function (string $case, string $message): void {
+    $refusal = validateCalculatorRefusal(validateCalculatorBrokenParts($case));
+
+    expect($refusal)->toBeInstanceOf(ValidationException::class)
+        ->and($refusal?->errors())->toBe(['parts' => [$message]])
+        ->and($refusal?->getMessage())->toBe($message);
+})->with([
+    'two primaries' => ['two primaries', 'Only one variable may be marked Primary, but the following are: a, b.'],
+    'no formula' => ['no formula', 'A calculator must have at least one variable with a formula. None of the variables are computed.'],
+    'primary without a formula' => ['primary without a formula', "The variable marked Primary ('a') has no formula. Write its formula, or mark a variable that has one as Primary."],
+    'several formulas, no primary' => ['several formulas, no primary', 'This calculator has 2 variables with formulas (a, b); mark exactly one as Primary so the displayed equation has an unambiguous left side.'],
+    'repeated handle' => ['repeated handle', "Handle 'a' is used more than once. Every variable and split sub-handle must be unique within the calculator."],
+    'repeated sub-handle' => ['repeated sub-handle', "Handle 's' is used more than once. Every variable and split sub-handle must be unique within the calculator."],
+    'formula names a sub-handle' => ['formula names a sub-handle', "Formula on 'b' references 's', which is a split sub-handle of 'a'. Sub-handles are display-only; reference the composite handle 'a' instead."],
+]);

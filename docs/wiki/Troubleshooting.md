@@ -2,6 +2,7 @@ One entry per message a calculator refuses to save with. Each appears as the Con
 
 - [Only one variable may be marked Primary](#only-one-variable-may-be-marked-primary)
 - [A calculator must have at least one variable with a formula](#a-calculator-must-have-at-least-one-variable-with-a-formula)
+- [The variable marked Primary has no formula](#the-variable-marked-primary-has-no-formula)
 - [Several variables have formulas](#several-variables-have-formulas)
 - [A handle is used more than once](#a-handle-is-used-more-than-once)
 - [A formula references a split sub-handle](#a-formula-references-a-split-sub-handle)
@@ -25,9 +26,19 @@ Only one variable may be marked Primary, but the following are: weight_kg, weigh
 A calculator must have at least one variable with a formula. None of the variables are computed.
 ```
 
-**Cause:** every variable has kind `Input`, or its formula is empty.
+**Cause:** every variable has kind `Input`, or its formula is empty. This holds even when one variable is marked **Primary**.
 
 **Fix:** give one variable the kind `Output` or `Bidirectional` and write its formula.
+
+## The variable marked Primary has no formula
+
+```text
+The variable marked Primary ('weight') has no formula. Write its formula, or mark a variable that has one as Primary.
+```
+
+**Cause:** **Primary** is on for a variable whose formula is empty, while another variable has a formula.
+
+**Fix:** write a formula for the variable named in the message, or turn **Primary** off there and on for a variable that has a formula.
 
 ## Several variables have formulas
 
