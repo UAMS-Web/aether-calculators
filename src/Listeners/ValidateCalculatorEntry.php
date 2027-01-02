@@ -103,7 +103,7 @@ class ValidateCalculatorEntry
         if ($explicitPrimary !== []) {
             $primary = reset($explicitPrimary);
             if (! $this->hasFormula($primary)) {
-                $handle = is_scalar($primary['handle'] ?? null) ? (string) $primary['handle'] : '?';
+                $handle = is_scalar($primary['handle'] ?? null) ? $primary['handle'] : '?';
                 throw $this->refusal(
                     sprintf("The variable marked Primary ('%s') has no formula. Write its formula, or mark a variable that has one as Primary.", $handle)
                 );
