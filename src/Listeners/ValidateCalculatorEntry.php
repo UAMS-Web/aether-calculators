@@ -74,7 +74,8 @@ class ValidateCalculatorEntry
      * is implicitly primary — no `primary` flag is required. When two or more
      * variables have formulas (bidirectional calculators), exactly one must
      * have `primary: true` because the display direction would otherwise be
-     * ambiguous.
+     * ambiguous. A variable marked primary must itself have a formula, and a
+     * calculator with no formula anywhere is refused whether or not one is marked.
      *
      * @param  list<array<string, mixed>>  $parts  The calculator's variable parts.
      */
@@ -90,16 +91,29 @@ class ValidateCalculatorEntry
             );
         }
 
-        // If there's no explicit primary, we need an implicit one — the sole
-        // formula-having variable. With zero or many formula variables, the
-        // author must choose.
-        if ($explicitPrimary === [] && count($withFormula) !== 1) {
-            if ($withFormula === []) {
+        // Whether or not one is marked primary, something has to be computed.
+        if ($withFormula === []) {
+            throw new Exception(
+                'A calculator must have at least one variable with a formula. None of the variables are computed.'
+            );
+        }
+
+        // A marked primary stands on the left of the displayed equation, so it needs a formula.
+        if ($explicitPrimary !== []) {
+            $primary = reset($explicitPrimary);
+            if (! $this->hasFormula($primary)) {
+                $handle = is_scalar($primary['handle'] ?? null) ? (string) $primary['handle'] : '?';
                 throw new Exception(
-                    'A calculator must have at least one variable with a formula. None of the variables are computed.'
+                    sprintf("The variable marked Primary ('%s') has no formula. Write its formula, or mark a variable that has one as Primary.", $handle)
                 );
             }
 
+            return;
+        }
+
+        // With no marked primary, the sole formula-having variable is the implied one;
+        // several formulas leave the author to choose.
+        if (count($withFormula) !== 1) {
             $handles = array_map(fn (array $p): string => is_scalar($p['handle'] ?? null) ? (string) $p['handle'] : '?', $withFormula);
             throw new Exception(
                 'This calculator has '.count($withFormula).' variables with formulas ('.implode(', ', $handles).'); mark exactly one as Primary so the displayed equation has an unambiguous left side.'

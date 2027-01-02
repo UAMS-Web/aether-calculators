@@ -38,7 +38,8 @@ Every field of a calculator entry as the `calculator` blueprint defines it. The 
 ## Rules checked on save
 
 - One primary: with several formula variables, exactly one has `primary` on. With a single formula variable it is implied.
-- At least one variable has a formula.
+- At least one variable has a formula, whether or not a variable is marked primary.
+- A variable marked primary has a formula of its own.
 - No handle is used twice, counting variable handles and split handles together.
 - No formula names a split handle. A formula names the composite variable instead.
 

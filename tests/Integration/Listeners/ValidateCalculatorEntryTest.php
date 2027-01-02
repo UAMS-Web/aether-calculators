@@ -106,6 +106,54 @@ it('throws when multiple formulas exist and no primary is set', function (): voi
         ->toThrow(Exception::class, 'mark exactly one as Primary');
 });
 
+it('throws when no variable has a formula, even with a primary marked', function (): void {
+    $listener = new ValidateCalculatorEntry;
+    $event = validateCalculatorMakeEvent([
+        ['handle' => 'a', 'kind' => 'input', 'primary' => true],
+        ['handle' => 'b', 'kind' => 'input'],
+    ]);
+
+    expect(fn () => $listener->handle($event))
+        ->toThrow(Exception::class, 'A calculator must have at least one variable with a formula. None of the variables are computed.');
+});
+
+it('throws when the primary has no formula while another variable has one', function (): void {
+    $listener = new ValidateCalculatorEntry;
+    $event = validateCalculatorMakeEvent([
+        ['handle' => 'weight', 'kind' => 'input', 'primary' => true],
+        ['handle' => 'result', 'kind' => 'output', 'formula' => ['code' => 'weight * 2']],
+    ]);
+
+    expect(fn () => $listener->handle($event))
+        ->toThrow(Exception::class, "The variable marked Primary ('weight') has no formula. Write its formula, or mark a variable that has one as Primary.");
+});
+
+it('names a primary without a text handle as ? when it has no formula', function (): void {
+    $listener = new ValidateCalculatorEntry;
+    $event = validateCalculatorMakeEvent([
+        ['primary' => true],
+        ['handle' => 'result', 'formula' => ['code' => 'a + 1']],
+    ]);
+
+    expect(fn () => $listener->handle($event))
+        ->toThrow(Exception::class, "The variable marked Primary ('?') has no formula.");
+});
+
+it('passes with one formula and no primary, and with two formulas and one primary', function (): void {
+    $listener = new ValidateCalculatorEntry;
+    $single = validateCalculatorMakeEvent([
+        ['handle' => 'result', 'formula' => ['code' => 'a + 1']],
+        ['handle' => 'a', 'kind' => 'input'],
+    ]);
+    $pair = validateCalculatorMakeEvent([
+        ['handle' => 'kg', 'primary' => true, 'formula' => ['code' => 'lb * 0.4535']],
+        ['handle' => 'lb', 'formula' => ['code' => 'kg / 0.4535']],
+    ]);
+
+    expect(throwableFrom(fn () => $listener->handle($single)))->toBeNull()
+        ->and(throwableFrom(fn () => $listener->handle($pair)))->toBeNull();
+});
+
 it('throws when more than one primary is marked', function (): void {
     $listener = new ValidateCalculatorEntry;
     $event = validateCalculatorMakeEvent([
