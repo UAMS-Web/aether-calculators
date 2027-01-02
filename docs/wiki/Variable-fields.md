@@ -15,7 +15,7 @@ Every field of a calculator entry as the `calculator` blueprint defines it. The 
 | --- | --- | --- | --- |
 | `kind` | select | none | `input` (typed, no formula), `output` (computed, read only) or `bidirectional` (typed and computed). Required. |
 | `handle` | text | none | The name formulas use. Letters, numbers and underscores, starting with a letter or an underscore. Required. Also the key that mirrors a value between calculators on one page. |
-| `primary` | toggle | off | Marks the left side of the displayed equation. |
+| `primary` | toggle | off | Marks the variable the displayed equation is about. The caption prints its formula, an equals sign, then its label, so the primary's label comes last. |
 | `label` | text | none | The name shown to the person using the calculator. Required. |
 | `sync_across_calculators` | toggle | on | Mirrors this variable with variables of the same handle in other calculators on the page that also have it on. |
 | `unit` | text | none | A suffix shown after the input, such as `kg`. |
@@ -31,14 +31,19 @@ Every field of a calculator entry as the `calculator` blueprint defines it. The 
 | `handle` | text | none | The sub-input's name. Same rules as a variable handle. Required. |
 | `label` | text | none | Required. |
 | `unit` | text | none | A suffix, such as `lb`. |
-| `strategy` | select | `integer` | `integer` takes the whole-number part. `fractional_times` takes the fractional part and multiplies it. |
-| `multiplier` | integer | `16` | Used by `fractional_times`: 16 for ounces from pounds, 60 for minutes from hours, 100 for cents from dollars. Minimum 2. |
-| `decimals` | integer | `0` | Display precision of this sub-input. |
+| `strategy` | select | `integer` | Labeled `Integer part` and `Fractional × multiplier`. `integer` takes the whole-number part. `fractional_times` takes the fractional part and multiplies it. Required. |
+| `multiplier` | integer | `16` | Shown and required only when the strategy is `fractional_times`: 16 for ounces from pounds, 60 for minutes from hours, 100 for cents from dollars. Minimum 2. |
+| `decimals` | integer | `0` | Display precision of this sub-input. Required. |
+
+## Computed tab
+
+The blueprint's **Computed** tab holds the fields of the `uamsweb_computed_content_usage` fieldset. The fieldset belongs to the host site, which the add-on imports by its bare handle; the add-on defines none of these fields.
 
 ## Rules checked on save
 
 - One primary: with several formula variables, exactly one has `primary` on. With a single formula variable it is implied.
-- At least one variable has a formula.
+- At least one variable has a formula, whether or not a variable is marked primary.
+- A variable marked primary has a formula of its own.
 - No handle is used twice, counting variable handles and split handles together.
 - No formula names a split handle. A formula names the composite variable instead.
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\Calculators\Listeners;
 
-use Exception;
+use Illuminate\Validation\ValidationException;
 use Statamic\Entries\Collection;
 use Statamic\Entries\Entry;
 use Statamic\Events\EntrySaving;
@@ -31,16 +31,17 @@ use Statamic\Events\EntrySaving;
  *      handle, and a sub-handle can't match any composite handle in the same
  *      entry.
  *
- * On failure, throws an exception with a message naming the offending part so
- * the author can find it in the CP. Errors surface as the standard Statamic
- * save-failed banner.
+ * On failure, throws a validation exception on the `parts` field with a message
+ * naming the offending part, so the author finds it in the CP at that field and
+ * the refusal answers as a client error. A save from outside the CP is refused
+ * the same way.
  */
 class ValidateCalculatorEntry
 {
     /**
      * Handle the EntrySaving event for calculator entries.
      *
-     * @throws Exception When any structural rule is violated.
+     * @throws ValidationException When any structural rule is violated.
      */
     public function handle(EntrySaving $event): void
     {
@@ -74,7 +75,8 @@ class ValidateCalculatorEntry
      * is implicitly primary — no `primary` flag is required. When two or more
      * variables have formulas (bidirectional calculators), exactly one must
      * have `primary: true` because the display direction would otherwise be
-     * ambiguous.
+     * ambiguous. A variable marked primary must itself have a formula, and a
+     * calculator with no formula anywhere is refused whether or not one is marked.
      *
      * @param  list<array<string, mixed>>  $parts  The calculator's variable parts.
      */
@@ -85,23 +87,36 @@ class ValidateCalculatorEntry
 
         if (count($explicitPrimary) > 1) {
             $handles = array_map(fn (array $p): string => is_scalar($p['handle'] ?? null) ? (string) $p['handle'] : '?', $explicitPrimary);
-            throw new Exception(
+            throw $this->refusal(
                 'Only one variable may be marked Primary, but the following are: '.implode(', ', $handles).'.'
             );
         }
 
-        // If there's no explicit primary, we need an implicit one — the sole
-        // formula-having variable. With zero or many formula variables, the
-        // author must choose.
-        if ($explicitPrimary === [] && count($withFormula) !== 1) {
-            if ($withFormula === []) {
-                throw new Exception(
-                    'A calculator must have at least one variable with a formula. None of the variables are computed.'
+        // Whether or not one is marked primary, something has to be computed.
+        if ($withFormula === []) {
+            throw $this->refusal(
+                'A calculator must have at least one variable with a formula. None of the variables are computed.'
+            );
+        }
+
+        // A marked primary stands on the left of the displayed equation, so it needs a formula.
+        if ($explicitPrimary !== []) {
+            $primary = reset($explicitPrimary);
+            if (! $this->hasFormula($primary)) {
+                $handle = is_scalar($primary['handle'] ?? null) ? $primary['handle'] : '?';
+                throw $this->refusal(
+                    sprintf("The variable marked Primary ('%s') has no formula. Write its formula, or mark a variable that has one as Primary.", $handle)
                 );
             }
 
+            return;
+        }
+
+        // With no marked primary, the sole formula-having variable is the implied one;
+        // several formulas leave the author to choose.
+        if (count($withFormula) !== 1) {
             $handles = array_map(fn (array $p): string => is_scalar($p['handle'] ?? null) ? (string) $p['handle'] : '?', $withFormula);
-            throw new Exception(
+            throw $this->refusal(
                 'This calculator has '.count($withFormula).' variables with formulas ('.implode(', ', $handles).'); mark exactly one as Primary so the displayed equation has an unambiguous left side.'
             );
         }
@@ -123,7 +138,7 @@ class ValidateCalculatorEntry
                 // @pest-mutate-ignore: RemoveStringCast
                 $handle = (string) $handle;
                 if (isset($seen[$handle])) {
-                    throw new Exception(sprintf("Handle '%s' is used more than once. Every variable and split sub-handle must be unique within the calculator.", $handle));
+                    throw $this->refusal(sprintf("Handle '%s' is used more than once. Every variable and split sub-handle must be unique within the calculator.", $handle));
                 }
 
                 // isset() reads only that the key exists, so its value is never read.
@@ -146,7 +161,7 @@ class ValidateCalculatorEntry
                 // @pest-mutate-ignore: RemoveStringCast
                 $subHandle = (string) $subHandle;
                 if (isset($seen[$subHandle])) {
-                    throw new Exception(sprintf("Handle '%s' is used more than once. Every variable and split sub-handle must be unique within the calculator.", $subHandle));
+                    throw $this->refusal(sprintf("Handle '%s' is used more than once. Every variable and split sub-handle must be unique within the calculator.", $subHandle));
                 }
 
                 // isset() reads only that the key exists, so its value is never read.
@@ -217,7 +232,7 @@ class ValidateCalculatorEntry
                     // with or without the cast.
                     // @pest-mutate-ignore: RemoveStringCast
                     $partHandle = is_scalar($part['handle'] ?? null) ? (string) $part['handle'] : '?';
-                    throw new Exception(
+                    throw $this->refusal(
                         sprintf("Formula on '%s' references '%s', which is a split sub-handle of '%s'. Sub-handles are display-only; reference the composite handle '%s' instead.", $partHandle, $identifier, $compositeOfSub, $compositeOfSub)
                     );
                 }
@@ -250,5 +265,15 @@ class ValidateCalculatorEntry
         }
 
         return is_string($formula) ? trim($formula) : '';
+    }
+
+    /**
+     * A refusal of the save, reported against the variables field.
+     *
+     * @param  string  $message  What is wrong and how to fix it.
+     */
+    protected function refusal(string $message): ValidationException
+    {
+        return ValidationException::withMessages(['parts' => [$message]]);
     }
 }
