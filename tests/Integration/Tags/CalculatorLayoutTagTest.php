@@ -2,9 +2,13 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Arr;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Statamic\Entries\Entry;
+use Statamic\Facades\Blueprint;
+use Statamic\Facades\Collection as CollectionFacade;
 use Statamic\Facades\Entry as EntryFacade;
+use Statamic\Fields\Value;
 use UAMSWeb\Aether\Calculators\Tags\CalculatorLayout;
 
 uses(MockeryPHPUnitIntegration::class);
@@ -60,6 +64,53 @@ it('returns empty layout when id missing', function (): void {
         'other' => [],
         'caption_html' => '',
     ]);
+});
+
+it('lays out a real entry whose id Statamic wraps in a Value', function (): void {
+    // Inside an entry loop the template's `id` is a Value, not text, and a hand-made
+    // context with a plain id never reaches that case (UAMS-Web/aether-calculators#125).
+    // This is a real entry, augmented as Statamic does there; its collection and
+    // blueprint are stand-ins so that nothing is read from or written to disk.
+    $entry = new class extends Entry
+    {
+        public function __construct()
+        {
+            parent::__construct();
+            $this->collection = 'wrapped_id_loop';
+        }
+
+        /**
+         * @param  mixed  $collection  A collection to set, or null to read it.
+         * @return mixed The stand-in collection when reading.
+         */
+        #[Override]
+        public function collection($collection = null)
+        {
+            return $collection === null ? CollectionFacade::make('wrapped_id_loop') : parent::collection($collection);
+        }
+
+        /**
+         * @param  mixed  $blueprint  Ignored.
+         * @return Statamic\Fields\Blueprint An empty blueprint.
+         */
+        #[Override]
+        public function blueprint($blueprint = null)
+        {
+            return Blueprint::makeFromFields([]);
+        }
+    };
+    $entry->id('e1');
+    $entry->data(['parts' => [['handle' => 'bmi', 'formula' => 'weight / height']]]);
+    EntryFacade::shouldReceive('find')->with('e1')->andReturn($entry);
+
+    $context = Arr::wrap($entry->toAugmentedArray());
+    expect($context['id'])->toBeInstanceOf(Value::class);
+
+    $tag = new CalculatorLayout;
+    $tag->setContext($context);
+    $tag->setParameters([]);
+
+    expect($tag->index()['primary_handle'])->toBe('bmi');
 });
 
 it('returns empty layout when entry not found', function (): void {
